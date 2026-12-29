@@ -122,13 +122,13 @@ export async function fetchAndCacheFavicon(
     });
     if (response.responseCode >= 200 && response.responseCode < 300 && response.result !== undefined) {
       const destPath: string = faviconFilePath(filesDir, host);
-      const file: fs.File = fs.openSync(destPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      const file: fs.File = await fs.open(destPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
       try {
         if (response.result instanceof ArrayBuffer) {
-          fs.writeSync(file.fd, response.result);
+          await fs.write(file.fd, response.result);
         }
       } finally {
-        fs.closeSync(file);
+        await fs.close(file);
       }
       return upsertFaviconCache(cache, host, destPath);
     }
